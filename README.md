@@ -5,12 +5,13 @@
 ## Requirements
 
 - `genonline-plugin-sdk`, by default in `../genonline-plugin-sdk`.
-- EOS SDK 1.18.1 `Include`, `Lib` and `Bin` in `EOS/`, from the Epic developer portal.
+- The EOS SDK `Include`, `Lib` and `Bin` in `EOS/`, from the Epic developer portal. 1.18.1 for x86, 1.20.1 for x64. EOS SDK 1.20 ships no x86 libraries.
 - CMake 3.21+ and MSVC or clang-cl on Windows.
 
 ## Target
 
-Windows x86 only (`genonline_eos.dll` with `EOSSDK-Win32-Shipping.dll`), the platform the game ships on.
+- Windows x86 (`genonline_eos.dll` with `EOSSDK-Win32-Shipping.dll`), the platform the game ships on.
+- Windows x64 (`genonline_eos.dll` with `EOSSDK-Win64-Shipping.dll`), for the 64-bit bgfx client.
 
 ## Build
 
@@ -22,10 +23,12 @@ ctest --preset <preset>
 
 | Preset | Compiler |
 |---|---|
-| `win32-msvc` | MSVC |
-| `win32-clang` | clang-cl |
+| `win32-msvc` | MSVC, x86 |
+| `win32-clang` | clang-cl, x86 |
+| `win64-msvc` | MSVC, x64 |
+| `win64-clang` | clang-cl, x64 |
 
-`win32-clang` needs the Visual Studio component "MSBuild support for LLVM (clang-cl) toolset". Output goes to `build/<preset>/`.
+The clang presets need the Visual Studio component "MSBuild support for LLVM (clang-cl) toolset". Output goes to `build/<preset>/`.
 
 `build/<preset>/plugins/genonline_eos/` then holds the plugin, the EOS library and the unsigned `plugin.manifest`. Sign it as the SDK describes.
 

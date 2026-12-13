@@ -42,6 +42,28 @@
         "value": "ClangCL",
         "strategy": "set"
       }
+    },
+    {
+      "name": "win64-msvc",
+      "displayName": "Windows x64, MSVC",
+      "inherits": "windows",
+      "architecture": {
+        "value": "x64",
+        "strategy": "set"
+      }
+    },
+    {
+      "name": "win64-clang",
+      "displayName": "Windows x64, clang-cl",
+      "inherits": "windows",
+      "architecture": {
+        "value": "x64",
+        "strategy": "set"
+      },
+      "toolset": {
+        "value": "ClangCL",
+        "strategy": "set"
+      }
     }
   ],
   "buildPresets": [
@@ -53,6 +75,16 @@
     {
       "name": "win32-clang",
       "configurePreset": "win32-clang",
+      "configuration": "Release"
+    },
+    {
+      "name": "win64-msvc",
+      "configurePreset": "win64-msvc",
+      "configuration": "Release"
+    },
+    {
+      "name": "win64-clang",
+      "configurePreset": "win64-clang",
       "configuration": "Release"
     }
   ],
@@ -68,6 +100,22 @@
     {
       "name": "win32-clang",
       "configurePreset": "win32-clang",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "win64-msvc",
+      "configurePreset": "win64-msvc",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "win64-clang",
+      "configurePreset": "win64-clang",
       "configuration": "Release",
       "output": {
         "outputOnFailure": true

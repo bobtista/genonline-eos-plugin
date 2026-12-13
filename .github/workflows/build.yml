@@ -15,11 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The EOS SDK package is pinned by digest, and its zip by SHA-256. A PENDING digest stops the build.
   EOS_SDK_PACKAGE: ghcr.io/community-outpost/eos-sdk
-  EOS_SDK_DIGEST: sha256:eeba5a8e64758f30761815660e867397e942407147b7871265b3703831bc9143
-  EOS_SDK_ZIP: eos-sdk-1.18.1.zip
-  EOS_SDK_ZIP_SHA256: 6751984c13ef720cf4df7ad4efb4b1c12d0c29ed5570a12c20b21d3e866736d3
   ORAS_VERSION: 1.2.0
 
 jobs:
@@ -30,12 +26,35 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Each EOS SDK package is pinned by digest, and its zip by SHA-256. A PENDING digest stops the build.
+        # EOS SDK 1.20 ships no Windows x86 libraries, so x86 stays on 1.18.
         include:
           # Windows x86, the target the game ships, with both Windows compilers.
           - preset: win32-msvc
             os: windows-latest
+            arch: x86
+            sdk_digest: sha256:eeba5a8e64758f30761815660e867397e942407147b7871265b3703831bc9143
+            sdk_zip: eos-sdk-1.18.1.zip
+            sdk_zip_sha256: 6751984c13ef720cf4df7ad4efb4b1c12d0c29ed5570a12c20b21d3e866736d3
           - preset: win32-clang
             os: windows-latest
+            arch: x86
+            sdk_digest: sha256:eeba5a8e64758f30761815660e867397e942407147b7871265b3703831bc9143
+            sdk_zip: eos-sdk-1.18.1.zip
+            sdk_zip_sha256: 6751984c13ef720cf4df7ad4efb4b1c12d0c29ed5570a12c20b21d3e866736d3
+          # Windows x64, for the 64-bit bgfx client.
+          - preset: win64-msvc
+            os: windows-latest
+            arch: x64
+            sdk_digest: PENDING
+            sdk_zip: eos-sdk-1.20.1.zip
+            sdk_zip_sha256: PENDING
+          - preset: win64-clang
+            os: windows-latest
+            arch: x64
+            sdk_digest: PENDING
+            sdk_zip: eos-sdk-1.20.1.zip
+            sdk_zip_sha256: PENDING
     defaults:
       run:
         shell: bash
@@ -68,10 +87,13 @@ jobs:
         env:
           REGISTRY_USER: ${{ github.actor }}
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EOS_SDK_DIGEST: ${{ matrix.sdk_digest }}
+          EOS_SDK_ZIP: ${{ matrix.sdk_zip }}
+          EOS_SDK_ZIP_SHA256: ${{ matrix.sdk_zip_sha256 }}
         run: |
           set -euo pipefail
           if [ "$EOS_SDK_DIGEST" = "PENDING" ]; then
-            echo "The EOS SDK package digest is not pinned yet. Set EOS_SDK_DIGEST at the top of this workflow." >&2
+            echo "The EOS SDK package digest for ${{ matrix.preset }} is not pinned yet. Set sdk_digest and sdk_zip_sha256 in its matrix entry." >&2
             exit 1
           fi
           download="$RUNNER_TEMP/eos-sdk"
@@ -80,7 +102,7 @@ jobs:
           oras pull "$EOS_SDK_PACKAGE@$EOS_SDK_DIGEST" --output "$download" > /dev/null
           oras logout ghcr.io > /dev/null
           python genonline-eos-plugin/.github/scripts/unpack_eos_sdk.py \
-            "$download/$EOS_SDK_ZIP" "$EOS_SDK_ZIP_SHA256" genonline-eos-plugin/EOS
+            "$download/$EOS_SDK_ZIP" "$EOS_SDK_ZIP_SHA256" genonline-eos-plugin/EOS ${{ matrix.arch }}
           rm -rf "$download"
 
       - name: Configure
