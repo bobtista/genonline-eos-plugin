@@ -46,15 +46,15 @@ jobs:
           - preset: win64-msvc
             os: windows-latest
             arch: x64
-            sdk_digest: PENDING
+            sdk_digest: sha256:e1c1213489c3d1538a4b32e695f9613f5e462fe78674c4b38dddefad3bd31503
             sdk_zip: eos-sdk-1.20.1.zip
-            sdk_zip_sha256: PENDING
+            sdk_zip_sha256: 04cb6e56a2ab4f64b4e016fc5e9fa565ea00bec522836b2bfee36b4335d6a2af
           - preset: win64-clang
             os: windows-latest
             arch: x64
-            sdk_digest: PENDING
+            sdk_digest: sha256:e1c1213489c3d1538a4b32e695f9613f5e462fe78674c4b38dddefad3bd31503
             sdk_zip: eos-sdk-1.20.1.zip
-            sdk_zip_sha256: PENDING
+            sdk_zip_sha256: 04cb6e56a2ab4f64b4e016fc5e9fa565ea00bec522836b2bfee36b4335d6a2af
     defaults:
       run:
         shell: bash
